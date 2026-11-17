@@ -65,9 +65,9 @@ ________________________________________________________________________________
 
 Miten tämä pystytetään (Käyttöohjeet)
 
-Esivaatimukset
-Terraform asennettuna.
-AWS CLI asennettuna ja konfiguroituna (aws configure), mieluiten omalla rajatulla IAM-käyttäjällä (esim. terraform-admin).
+Esivaatimukset:
+- Terraform asennettuna.
+- AWS CLI asennettuna ja konfiguroituna (aws configure), mieluiten omalla rajatulla IAM-käyttäjällä (esim. terraform-admin).
 
 1. Kloonaa repositorio ja siirry kansioon:
 
@@ -93,11 +93,11 @@ AWS CLI asennettuna ja konfiguroituna (aws configure), mieluiten omalla rajatull
 
 6. Testaa sivustoa:
 
-Kun komento on valmis, Terraform tulostaa ruudulle kaksi tärkeää osoitetta (Outputs):
-cloudfront_url: Tästä osoitteesta löydät julkisen testisivun.
-api_url: Tämä on backendin rajapinnan osoite (API Gateway).
+  Kun komento on valmis, Terraform tulostaa ruudulle kaksi tärkeää osoitetta (Outputs):
+  cloudfront_url: Tästä osoitteesta löydät julkisen testisivun.
+  api_url: Tämä on backendin rajapinnan osoite (API Gateway).
 
-Huom: Kun pystytät infran ensimmäistä kertaa, sinun tulee päivittää api_url paikalliseen index.html -tiedostoosi, jotta frontend osaa keskustella oikean backendin kanssa, ja ajaa terraform apply uudelleen.
+  Huom: Kun pystytät infran ensimmäistä kertaa, sinun tulee päivittää api_url paikalliseen index.html -tiedostoosi, jotta frontend osaa keskustella oikean backendin kanssa,    ja ajaa terraform apply uudelleen.
 
 Resurssien tuhoaminen (Clean Up)
 Koska kyseessä on harjoitusprojekti, on tärkeää tuhota resurssit, jottei AWS-laskua kerry:
