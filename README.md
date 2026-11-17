@@ -1,11 +1,11 @@
-# CloudDash-Infra
-CloudDash - Serverless 3-Tier AWS Infrastructure
+CloudDash — Deploy a Serverless 3-Tier Web App on AWS
+Project brief — Automate a complete 3-tier architecture with Terraform. No console clicks.
 
-Tämä projekti on Terraformilla toteutettu moderni, palvelimeton (serverless) 3-tasoarkkitehtuuri (3-tier architecture) AWS-pilveen. Kaikki infrastruktuuri on määritelty koodina (Infrastructure as Code, IaC), eikä mitään resursseja luoda manuaalisesti AWS-konsolista.
+Skenaario (Scenario)
+Pieni startup CloudDash aloitti yksinkertaisella staattisella React/HTML-sivustolla. Nyt he tarvitsevat dynaamista dataa ja kävijälaskurin, joten he haluavat laajentaa infrastruktuurinsa täydeksi 3-tasoarkkitehtuuriksi (3-tier architecture). Sen sijaan, että mikään klikattaisiin käsin AWS-konsolista, koko pino – frontend, serverless-backend ja tietokanta – määritellään infrastruktuurina koodina (IaC) Terraformilla ja otetaan käyttöön automatisoidusti.
 
-Projekti esittelee, miten turvallinen, skaalautuva ja kustannustehokas web-sovellus rakennetaan AWS:n parhaita käytäntöjä noudattaen.
-
-## 📐 Arkkitehtuuri
+📐 Arkkitehtuuri (High-level architecture)
+CloudFront jakelee staattisen käyttöliittymän S3-ämpäristä. Selain tekee asynkronisia API-kutsuja API Gatewaylle, joka herättää AWS Lambdan suorittamaan liiketoimintalogiikan. Lambda hakee ja tallentaa dataa DynamoDB-tietokannasta, noudattaen tiukinta mahdollista (least-privilege) IAM-käyttöoikeusmallia.
 
 Alla oleva kaavio kuvastaa projektin rakennetta:
 
@@ -63,46 +63,40 @@ Amazon DynamoDB: NoSQL-tietokanta, joka toimii "Pay-Per-Request" -laskutusmallil
 Tietoturva: Lambda-funktiolla on tarkasti rajattu IAM-rooli (Least Privilege), joka sallii sen muokata vain ja ainoastaan tätä kyseistä DynamoDB-taulua.
 _________________________________________________________________________________________________________________________
 
-Miten tämä pystytetään (Käyttöohjeet)
+<img width="1056" height="814" alt="image" src="https://github.com/user-attachments/assets/88a8941e-d9ad-4ad4-b99a-8dc26683e057" />
 
-Esivaatimukset:
-- Terraform asennettuna.
-- AWS CLI asennettuna ja konfiguroituna (aws configure), mieluiten omalla rajatulla IAM-käyttäjällä (esim. terraform-admin).
+<img width="824" height="258" alt="Näyttökuva 2026-11-17 kello 17 47 07" src="https://github.com/user-attachments/assets/aaf029cc-6fb2-4035-9fc8-1d0189baaf5e" />
 
-1. Kloonaa repositorio ja siirry kansioon:
+🛤️ Vaiheittainen opas (Step-by-Step Guide)
+Esityskerros (Frontend):
+Luo S3-ämpäri ja CloudFront-jakelu. Käytä Origin Access Control (OAC) -mekanismia ja Bucket Policyä estämään suora pääsy S3-ämpäriin internetistä.
 
-   Bash
-   git clone <repositorion-url>
-   cd clouddash-infra
+Logiikkakerros (Backend):
+Pakkaa Node.js-koodi .zip-tiedostoksi ja luo AWS Lambda -funktio. Pystytä eteen API Gateway (HTTP API), johon konfiguroidaan CORS-säännöt siten, että frontendisi saa kutsua sitä.
 
-3. Alusta Terraform ja lataa tarvittavat lisäosat:
+Datakerros (Database):
+Luo DynamoDB-taulu "Pay-Per-Request" -laskutuksella (laskutetaan vain käytöstä). Määritä tauluun Partition Key (esim. id).
 
-  Bash
-  terraform init -upgrade
+Turvallisuus (IAM):
+Sido osat yhteen tiukoilla luvilla. Salli API Gatewayn herättää (Invoke) Lambda. Anna Lambdalle IAM-käytäntö, joka sallii GetItem ja UpdateItem -toiminnot vain juuri luotuun DynamoDB-tauluun.
 
-4. Tarkista tulevat muutokset (Plan):
+Yhdistäminen (Cache Busting):
+Päivitä frontendin koodi kutsumaan fetch() -komennolla API Gatewayn osoitetta. Ohita CloudFrontin välimuisti nimeämällä HTML-tiedosto uudelleen (esim. app.html) Terraform-koodissa (Cache Busting).
 
-  Bash
-  terraform plan
+Asennus (Apply It):terraform init ➡️ terraform plan ➡️ terraform apply.
 
-5. Pystytä infrastruktuuri (Apply):
+🎯 Oppimistavoitteet (Learning Outcomes)
+Tämän projektin suorittamalla ymmärrät syvällisesti:
 
-  Bash
-  terraform apply
-  Vastaa kysymykseen: yes
+✅ Miten puhdas 3-tasoarkkitehtuuri (Frontend, Backend, Database) rakennetaan pilveen.
+✅ Serverless-konseptin voiman (S3, API Gateway, Lambda, DynamoDB – ei yhtäkään hallittavaa virtuaalikonepalvelinta).
+✅ OAC:n (Origin Access Control) ja CORS-säätöjen (Cross-Origin Resource Sharing) merkityksen ja toteutuksen.
+✅ IAM-roolien "Least Privilege" -periaatteen käytännössä.
+✅ Terraformin edistyneemmän käytön koodin paketoimisessa (.zip) ja tiedostojen sisällön hallinnassa.
 
-6. Testaa sivustoa:
+Muistutuksia:
 
-  Kun komento on valmis, Terraform tulostaa ruudulle kaksi tärkeää osoitetta (Outputs):
-  cloudfront_url: Tästä osoitteesta löydät julkisen testisivun.
-  api_url: Tämä on backendin rajapinnan osoite (API Gateway).
-
-  Huom: Kun pystytät infran ensimmäistä kertaa, sinun tulee päivittää api_url paikalliseen index.html -tiedostoosi, jotta frontend osaa keskustella oikean backendin kanssa,    ja ajaa terraform apply uudelleen.
-
-Resurssien tuhoaminen (Clean Up)
-Koska kyseessä on harjoitusprojekti, on tärkeää tuhota resurssit, jottei AWS-laskua kerry:
-
-  Bash
-  terraform destroy
-  Vastaa kysymykseen yes. Terraform poistaa kaikki luomansa AWS-resurssit turvallisesti.
+Ei konsoliklikkauksia (No Console UI) — kaikki on oltava Terraform-koodissa.
+Älä koskaan vie AWS-tunnuksia koodiin.
+Muista ajaa lopuksi terraform destroy, jotta vältät yllätyskulut.
   
