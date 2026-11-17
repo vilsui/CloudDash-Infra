@@ -54,7 +54,7 @@ Logiikkakerros (Backend):
 Amazon API Gateway: Toimii HTTP-rajapintana (ulko-ovena) internetin ja taustajärjestelmän välillä. Sisältää CORS-määritykset.
 
 AWS Lambda: Node.js-pohjainen funktio, joka sisältää liiketoimintalogiikan. Se käynnistyy vain tarvittaessa (serverless) ja kommunikoi tietokannan kanssa.
-_____________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________
 
 Datakerros (Database):
 
@@ -80,18 +80,18 @@ AWS CLI asennettuna ja konfiguroituna (aws configure), mieluiten omalla rajatull
   Bash
   terraform init -upgrade
 
-3.Tarkista tulevat muutokset (Plan):
+4. Tarkista tulevat muutokset (Plan):
 
   Bash
   terraform plan
 
-4. Pystytä infrastruktuuri (Apply):
+5. Pystytä infrastruktuuri (Apply):
 
   Bash
   terraform apply
   Vastaa kysymykseen: yes
 
-5.Testaa sivustoa:
+6. Testaa sivustoa:
 
 Kun komento on valmis, Terraform tulostaa ruudulle kaksi tärkeää osoitetta (Outputs):
 cloudfront_url: Tästä osoitteesta löydät julkisen testisivun.
