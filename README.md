@@ -9,6 +9,7 @@ Projekti esittelee, miten turvallinen, skaalautuva ja kustannustehokas web-sovel
 
 Alla oleva kaavio kuvastaa projektin rakennetta:
 
+```mermaid
 flowchart LR
   User["👤 Käyttäjä (Selain)"] -- HTTPS --> CF["CloudFront"]
   User -- Async Fetch (JSON) --> API["API Gateway"]
@@ -30,9 +31,8 @@ flowchart LR
   classDef backend fill:#4CAF50,color:#fff,stroke:#388E3C;
   classDef database fill:#2196F3,color:#fff,stroke:#1976D2;
   
-  class S3,CF frontend;
-  class API,Lambda backend;
-  class DDB database;
+  class S3,CF frontend; class API,Lambda backend; class DDB database;
+```
 
 
 _________________________________________________________________________________________________________________________
