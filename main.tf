@@ -211,3 +211,35 @@ resource "aws_lambda_permission" "api_gw" {
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.http_api.execution_arn}/*/*"
 }
+
+# --- DATAKERROS (Tietokanta) ---
+
+# 1. Luodaan DynamoDB-tietokanta
+resource "aws_dynamodb_table" "visitor_table" {
+  name         = "CloudDash-Visitors"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "id"
+
+  attribute {
+    name = "id"
+    type = "S"
+  }
+}
+
+# 2. Annetaan Lambdalle oikeus lukea ja kirjoittaa tietokantaan
+data "aws_iam_policy_document" "lambda_dynamodb" {
+  statement {
+    actions = [
+      "dynamodb:PutItem",
+      "dynamodb:GetItem",
+      "dynamodb:UpdateItem"
+    ]
+    resources = [aws_dynamodb_table.visitor_table.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "lambda_dynamodb_policy" {
+  name   = "lambda_dynamodb_policy"
+  role   = aws_iam_role.lambda_role.id
+  policy = data.aws_iam_policy_document.lambda_dynamodb.json
+}
