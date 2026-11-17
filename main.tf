@@ -57,7 +57,7 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
 
   enabled             = true
   is_ipv6_enabled     = true
-  default_root_object = "index.html" # Sivu, joka ladataan oletuksena
+  default_root_object = "app.html" # Sivu, joka ladataan oletuksena
 
   default_cache_behavior {
     allowed_methods  = ["GET", "HEAD"]
@@ -114,4 +114,100 @@ data "aws_iam_policy_document" "s3_bucket_policy" {
 resource "aws_s3_bucket_policy" "webapp_bucket_policy" {
   bucket = aws_s3_bucket.webapp_bucket.id
   policy = data.aws_iam_policy_document.s3_bucket_policy.json
+}
+# 6. Ladataan testisivu S3-ämpäriin
+resource "aws_s3_object" "index_html" {
+  bucket       = aws_s3_bucket.webapp_bucket.id
+  key          = "app.html"
+  source       = "index.html"
+  content_type = "text/html"
+  
+  # Tämä varmistaa, että tiedosto ladataan uudelleen, jos sen sisältö muuttuu
+  etag = filemd5("index.html") 
+}
+# --- BACKEND KERROS ---
+
+# 1. IAM-rooli Lambdalle (Kuka saa suorittaa koodia)
+data "aws_iam_policy_document" "lambda_assume_role" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "lambda_role" {
+  name               = "clouddash_lambda_role"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume_role.json
+}
+
+# 2. Turvakäytäntö: Annetaan oikeus vain kirjoittaa lokeja CloudWatchiin (Least Privilege)
+resource "aws_iam_role_policy_attachment" "lambda_logs" {
+  role       = aws_iam_role.lambda_role.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+# 3. Pakataan backend-kansion koodi automaattisesti zip-tiedostoksi
+data "archive_file" "lambda_zip" {
+  type        = "zip"
+  source_dir  = "${path.module}/backend"
+  output_path = "${path.module}/backend.zip"
+}
+
+# 4. Itse Lambda-funktio
+resource "aws_lambda_function" "api_backend" {
+  filename         = data.archive_file.lambda_zip.output_path
+  function_name    = "CloudDash-API"
+  role             = aws_iam_role.lambda_role.arn
+  handler          = "index.handler"
+  runtime          = "nodejs20.x"
+  source_code_hash = data.archive_file.lambda_zip.output_base64sha256
+
+  tags = {
+    Project = "CloudDash"
+  }
+}
+# 5. API Gateway (HTTP API) - "Ulko-ovi" internetistä Lambdaan
+resource "aws_apigatewayv2_api" "http_api" {
+  name          = "CloudDash-API"
+  protocol_type = "HTTP"
+
+  # CORS-asetukset (Sallii S3/CloudFront-sivustomme hakea täältä dataa)
+  cors_configuration {
+    allow_origins = ["*"] 
+    allow_methods = ["GET", "POST", "OPTIONS"]
+    allow_headers = ["content-type"]
+  }
+}
+
+# 6. API Gatewayn integraatio Lambdaan
+resource "aws_apigatewayv2_integration" "lambda_integration" {
+  api_id           = aws_apigatewayv2_api.http_api.id
+  integration_type = "AWS_PROXY"
+  integration_uri  = aws_lambda_function.api_backend.invoke_arn
+}
+
+# 7. Reititys: kaikki saapuvat pyynnöt ohjataan tälle integraatiolle
+resource "aws_apigatewayv2_route" "default_route" {
+  api_id    = aws_apigatewayv2_api.http_api.id
+  route_key = "$default"
+  target    = "integrations/${aws_apigatewayv2_integration.lambda_integration.id}"
+}
+
+# Stage (Vakio, ottaa muutokset automaattisesti käyttöön)
+resource "aws_apigatewayv2_stage" "default_stage" {
+  api_id      = aws_apigatewayv2_api.http_api.id
+  name        = "$default"
+  auto_deploy = true
+}
+
+# 8. Lupa: Annetaan API Gatewaylle turvallisuusoikeus herättää Lambda
+resource "aws_lambda_permission" "api_gw" {
+  statement_id  = "AllowExecutionFromAPIGateway"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.api_backend.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.http_api.execution_arn}/*/*"
 }

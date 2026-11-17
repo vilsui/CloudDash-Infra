@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>CloudDash - Toimii!</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin-top: 100px; background-color: #f3f4f6; }
+        h1 { color: #ff9900; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #ff9900; color: white; border: none; border-radius: 5px; margin-top: 20px; }
+        button:hover { background-color: #e68a00; }
+        #tulos { margin-top: 20px; font-size: 18px; font-weight: bold; color: #333; padding: 20px; border-radius: 8px; background: white; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>🚀 CloudDash on livenä!</h1>
+    <p>Infrastruktuuri on luotu onnistuneesti Terraformilla.</p>
+    
+    <!-- Tämä nappi kutsuu Lambda-backendia -->
+    <button onclick="haeData()">Kutsu Backendia (Lambda)</button>
+    
+    <br>
+    <div id="tulos" style="display: none;"></div>
+
+    <script>
+        async function haeData() {
+            const tulosLaatikko = document.getElementById('tulos');
+            tulosLaatikko.style.display = 'inline-block';
+            tulosLaatikko.innerText = "Ladataan dataa pilvestä...";
+            
+            try {
+                // Tämä on sinun API Gateway -osoitteesi kuvasta
+                const response = await fetch('https://by4qiltsaa.execute-api.eu-north-1.amazonaws.com');
+                const data = await response.json();
+                
+                // Näytetään Lambdan palauttama viesti nätisti ruudulla
+                tulosLaatikko.innerHTML = `
+                    <span style="color: #4CAF50;">✅ Vastaus vastaanotettu!</span><br><br>
+                    <strong>Viesti:</strong> ${data.message}<br>
+                    <strong>Aikaleima:</strong> ${data.timestamp}
+                `;
+            } catch (error) {
+                tulosLaatikko.innerHTML = "<span style='color: red;'>❌ Virhe haettaessa dataa.</span>";
+            }
+        }
+    </script>
+</body>
+</html> 
