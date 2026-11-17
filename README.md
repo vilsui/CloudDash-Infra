@@ -85,13 +85,18 @@ Päivitä frontendin koodi kutsumaan fetch() -komennolla API Gatewayn osoitetta.
 
 Asennus (Apply It):terraform init ➡️ terraform plan ➡️ terraform apply.
 
-🎯 Oppimistavoitteet (Learning Outcomes)
+🎯 Oppimistavoitteet:
+
 Tämän projektin suorittamalla ymmärrät syvällisesti:
 
 ✅ Miten puhdas 3-tasoarkkitehtuuri (Frontend, Backend, Database) rakennetaan pilveen.
+
 ✅ Serverless-konseptin voiman (S3, API Gateway, Lambda, DynamoDB – ei yhtäkään hallittavaa virtuaalikonepalvelinta).
+
 ✅ OAC:n (Origin Access Control) ja CORS-säätöjen (Cross-Origin Resource Sharing) merkityksen ja toteutuksen.
+
 ✅ IAM-roolien "Least Privilege" -periaatteen käytännössä.
+
 ✅ Terraformin edistyneemmän käytön koodin paketoimisessa (.zip) ja tiedostojen sisällön hallinnassa.
 
 Muistutuksia:
