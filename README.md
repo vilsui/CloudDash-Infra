@@ -87,8 +87,6 @@ Asennus (Apply It):terraform init ➡️ terraform plan ➡️ terraform apply.
 
 🎯 Oppimistavoitteet:
 
-Tämän projektin suorittamalla ymmärrät syvällisesti:
-
 ✅ Miten puhdas 3-tasoarkkitehtuuri (Frontend, Backend, Database) rakennetaan pilveen.
 
 ✅ Serverless-konseptin voiman (S3, API Gateway, Lambda, DynamoDB – ei yhtäkään hallittavaa virtuaalikonepalvelinta).
