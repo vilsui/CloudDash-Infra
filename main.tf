@@ -175,10 +175,10 @@ resource "aws_apigatewayv2_api" "http_api" {
   protocol_type = "HTTP"
 
   # CORS-asetukset (Sallii S3/CloudFront-sivustomme hakea täältä dataa)
-  cors_configuration {
-    allow_origins = ["*"] 
-    allow_methods = ["GET", "POST", "OPTIONS"]
-    allow_headers = ["content-type"]
+ cors_configuration {
+  allow_origins = ["*"]
+  allow_methods = ["GET", "POST", "OPTIONS"]
+  allow_headers = ["*"]
   }
 }
 
