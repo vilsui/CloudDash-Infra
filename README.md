@@ -40,7 +40,6 @@ ________________________________________________________________________________
 
 Arkkitehtuurissa jokainen kerros on eristetty omaksi kokonaisuudekseen, ja kerrokset kommunikoivat vain tarkasti rajattujen rajapintojen kautta. Käyttäjän selain ei koskaan pääse suoraan käsiksi S3-ämpäriin tai tietokantaan.
 
-(Lisää tähän arkkitehtuurikaaviosi: Näyttökuva 2026-11-17 kello 17 47 07)
 
 Mitä tapahtuu, kun käyttäjä vierailee sivulla ja klikkaa nappia?
 
