@@ -37,6 +37,7 @@ flowchart LR
 _________________________________________________________________________________________________________________________
 
 📐 Arkkitehtuuri ja pyynnön kulku
+
 Arkkitehtuurissa jokainen kerros on eristetty omaksi kokonaisuudekseen, ja kerrokset kommunikoivat vain tarkasti rajattujen rajapintojen kautta. Käyttäjän selain ei koskaan pääse suoraan käsiksi S3-ämpäriin tai tietokantaan.
 
 (Lisää tähän arkkitehtuurikaaviosi: Näyttökuva 2026-11-17 kello 17 47 07)
@@ -67,6 +68,7 @@ Salattu liikenne: Kaikki suojaamattomat HTTP-pyynnöt ohjataan automaattisesti H
 _________________________________________________________________________________________________________________________
 
 ⚙️ Automatisoitu toteutus (Terraform IaC)
+
 Koko 3-kerrosarkkitehtuuri rakentuu toistettavasti Terraform-koodista seuraavien osien kautta:
 
 Esityskerros ja pääsynhallinta: Terraform luo yksityisen S3-ämpärin, CloudFront-jakelun, OAC-tunnistautumisen sekä S3 Bucket Policyn, joka estää kaiken suoran liikenteen internetistä.
@@ -78,7 +80,6 @@ Tietokanta ja IAM-oikeudet: Terraform luo Pay-Per-Request-pohjaisen DynamoDB-tau
 Dynaaminen API-osoitteen injektointi (täysi automaatio): Koska jokainen uusi pystytys generoi uuden API Gateway -osoitteen, paikallisessa index.html-tiedostossa käytetään __API_URL__-paikkamerkkiä. Terraformin replace()-funktio hakee uuden API-osoitteen automaattisesti S3-latauksen yhteydessä (app.html) ja laskee päivitetyn md5-tiivisteen (etag). Näin koko destroy → apply -kierto toimii kerralla ilman käsin tehtävää osoitteen vaihtoa.
 
 
-
 _________________________________________________________________________________________________________________________
 
 <img width="1056" height="814" alt="image" src="https://github.com/user-attachments/assets/88a8941e-d9ad-4ad4-b99a-8dc26683e057" />
@@ -88,6 +89,7 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________
 
 🛤️ Vaiheittainen opas (Step-by-Step Guide)
+
 Esityskerros (Frontend):
 Luo S3-ämpäri ja CloudFront-jakelu. Käytä Origin Access Control (OAC) -mekanismia ja Bucket Policyä estämään suora pääsy S3-ämpäriin internetistä.
 
@@ -120,6 +122,7 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________________________________
 
 🚀 Jatkokehitys kohti tuotantoympäristöä
+
 Jos CloudDash vietäisiin oikeaan tuotantokäyttöön, seuraavat askeleet olisivat:
 
 Oma verkkotunnus ja sertifikaatti: Amazon Route 53 + AWS Certificate Manager (ACM).
@@ -133,9 +136,10 @@ Tiimityö ja CI/CD: Terraformin tilatiedoston (tfstate) siirtäminen etä-S3-äm
 _________________________________________________________________________________________________________________________
 
 ⚠️ Hyvät käytännöt projektissa
-No Console Clicks: Kaikki muutokset tehdään vain Terraform-koodiin, jotta infrastruktuuri pysyy versionhallittuna ja toistettavana.
 
-Tietoturva Gitissä: AWS-tunnuksia, terraform.tfstate- tai terraform.tfvars-tiedostoja ei koskaan viedä GitHubiin (.gitignore suojaa nämä).
+- No Console Clicks: Kaikki muutokset tehdään vain Terraform-koodiin, jotta infrastruktuuri pysyy versionhallittuna ja toistettavana.
 
-Kulujen hallinta: Testi- ja demoympäristö puretaan lopuksi komennolla terraform destroy.
+- Tietoturva Gitissä: AWS-tunnuksia, terraform.tfstate- tai terraform.tfvars-tiedostoja ei koskaan viedä GitHubiin (.gitignore suojaa nämä).
+
+- Kulujen hallinta: Testi- ja demoympäristö puretaan lopuksi komennolla terraform destroy.
   
