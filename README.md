@@ -77,7 +77,7 @@ Tietokanta ja IAM-oikeudet: Terraform luo Pay-Per-Request-pohjaisen DynamoDB-tau
 
 Dynaaminen API-osoitteen injektointi (täysi automaatio): Koska jokainen uusi pystytys generoi uuden API Gateway -osoitteen, paikallisessa index.html-tiedostossa käytetään __API_URL__-paikkamerkkiä. Terraformin replace()-funktio hakee uuden API-osoitteen automaattisesti S3-latauksen yhteydessä (app.html) ja laskee päivitetyn md5-tiivisteen (etag). Näin koko destroy → apply -kierto toimii kerralla ilman käsin tehtävää osoitteen vaihtoa.
 
-<img width="1833" height="1522" alt="image" src="https://github.com/user-attachments/assets/98f01e6d-2fec-4faa-99d2-f0ca904a1e9f" />
+
 
 _________________________________________________________________________________________________________________________
 
