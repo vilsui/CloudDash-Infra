@@ -119,12 +119,11 @@ resource "aws_s3_bucket_policy" "webapp_bucket_policy" {
 resource "aws_s3_object" "index_html" {
   bucket       = aws_s3_bucket.webapp_bucket.id
   key          = "app.html"
-  source       = "index.html"
+  content      = replace(file("index.html"), "__API_URL__", aws_apigatewayv2_api.http_api.api_endpoint)
   content_type = "text/html"
-  
-  # Tämä varmistaa, että tiedosto ladataan uudelleen, jos sen sisältö muuttuu
-  etag = filemd5("index.html") 
+  etag         = md5(replace(file("index.html"), "__API_URL__", aws_apigatewayv2_api.http_api.api_endpoint))
 }
+
 # --- BACKEND KERROS ---
 
 # 1. IAM-rooli Lambdalle (Kuka saa suorittaa koodia)
